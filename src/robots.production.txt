@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Block non-public app areas and development artifacts.
+Disallow: /node_modules/
+
+Sitemap: https://goperunow.com/sitemap.xml
+Host: goperunow.com

@@ -3,7 +3,6 @@
 // Professional booking form handler for GoPeruNow
 // ===================================
 
-import { apiService } from "./api-service.js";
 import { notifications } from "./notifications.js";
 import { validators } from "./validators.js";
 
@@ -16,7 +15,6 @@ class BookingManager {
     this.messageContainer = null;
     this.isSubmitting = false;
 
-    // Configuration
     this.config = {
       minDate: this.getTomorrowDate(),
       maxGuests: 20,
@@ -66,6 +64,9 @@ class BookingManager {
     // Real-time validation
     const inputs = this.form.querySelectorAll("input, select, textarea");
     inputs.forEach((input) => {
+      if (input.type === "tel") {
+        validators.enhancePhoneField(input);
+      }
       input.addEventListener("blur", () => this.validateField(input));
       input.addEventListener("input", () => this.clearFieldError(input));
     });
@@ -163,7 +164,7 @@ class BookingManager {
       breakdown += `
                 <div class="flex justify-between text-green-600">
                     <span>Group Discount (${(discount * 100).toFixed(
-                      0
+                      0,
                     )}%)</span>
                     <span>-$${discountAmount.toFixed(2)}</span>
                 </div>
@@ -181,6 +182,56 @@ class BookingManager {
         `;
 
     priceBreakdown.innerHTML = breakdown;
+  }
+
+  /**
+   * Calculate booking total with same discount rules used in estimate UI.
+   */
+  calculateEstimatedTotal(tourName, guestCount) {
+    const guests = Number(guestCount) || 1;
+    const basePrice = this.config.tourPrices[tourName] || 0;
+
+    let discount = 0;
+    if (guests >= 5) {
+      discount = 0.15;
+    } else if (guests >= 3) {
+      discount = 0.08;
+    }
+
+    const subtotal = basePrice * guests;
+    return subtotal - subtotal * discount;
+  }
+
+  /**
+   * Convert backend response into a UI-safe structure.
+   */
+  normalizeBookingResponse(response, bookingData) {
+    const booking = response?.data || {};
+    const total = this.calculateEstimatedTotal(
+      bookingData.tour,
+      bookingData.guests,
+    );
+
+    return {
+      message:
+        response?.message ||
+        "Your booking request was sent successfully. Our team will confirm shortly.",
+      booking_id: booking._id || booking.id || "Pending confirmation",
+      details: {
+        tour_title: booking.tour || bookingData.tour || "Selected tour",
+        booking_date:
+          booking.date ||
+          bookingData.date ||
+          new Date().toISOString().split("T")[0],
+        guests: booking.guests || bookingData.guests || 1,
+        total_price: `$${total.toFixed(2)} USD`,
+      },
+      next_steps: [
+        "Our team will review your request and contact you by email.",
+        "We will confirm availability and final details.",
+        "You will receive payment and meeting instructions.",
+      ],
+    };
   }
 
   /**
@@ -225,9 +276,10 @@ class BookingManager {
           }
           break;
         case "tel":
-          if (!validators.isValidPhone(value)) {
+          if (!validators.isValidPhoneInput(field)) {
             isValid = false;
-            errorMessage = "Please enter a valid phone number";
+            errorMessage =
+              "Please enter a valid phone number for the selected country";
           }
           break;
         case "date":
@@ -308,7 +360,10 @@ class BookingManager {
       first_name: formData.get("first_name")?.trim(),
       last_name: formData.get("last_name")?.trim(),
       email: formData.get("email")?.trim().toLowerCase(),
-      phone: formData.get("phone")?.trim(),
+      phone:
+        validators.normalizePhoneInput(
+          this.form.querySelector('[name="phone"]'),
+        ) || "",
 
       // Experience and preferences
       experience: formData.get("experience"),
@@ -356,7 +411,7 @@ class BookingManager {
     if (!this.validateForm()) {
       notifications.show(
         "Please fix the errors above before submitting",
-        "error"
+        "error",
       );
       this.focusFirstError();
       return;
@@ -369,22 +424,26 @@ class BookingManager {
       const bookingData = this.collectFormData();
       console.log("Submitting booking:", bookingData);
 
-      const response = await apiService.createBooking(bookingData);
+      const apiResponse = await apiService.createBooking(bookingData);
 
-      if (response.success) {
-        notifications.show(response.message, "success");
-        this.handleBookingSuccess(response);
+      if (apiResponse.success) {
+        const normalizedResponse = this.normalizeBookingResponse(
+          apiResponse,
+          bookingData,
+        );
+        notifications.show(normalizedResponse.message, "success");
+        this.handleBookingSuccess(normalizedResponse);
       } else {
         notifications.show(
-          response.message || "Booking failed. Please try again.",
-          "error"
+          apiResponse.message || "Booking failed. Please try again.",
+          "error",
         );
       }
     } catch (error) {
       console.error("Booking submission error:", error);
       notifications.show(
         "Unable to process your booking right now. Please try again or contact us directly at +51-982-373-883",
-        "error"
+        "error",
       );
     } finally {
       this.isSubmitting = false;
@@ -407,13 +466,6 @@ class BookingManager {
 
     // Show detailed success message
     this.showSuccessDetails(response);
-
-    // Optional: Redirect after delay
-    setTimeout(() => {
-      if (confirm("Would you like to view your booking confirmation page?")) {
-        window.location.href = `/components/book-now/booking-confirmation.html?id=${response.booking_id}`;
-      }
-    }, 3000);
   }
 
   /**
@@ -427,7 +479,7 @@ class BookingManager {
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                     </svg>
                     <div>
-                        <h3 class="text-lg font-bold text-green-800">Booking Confirmed! 🎉</h3>
+                        <h3 class="text-lg font-bold text-green-800">Booking Request Received</h3>
                         <p class="text-green-700">Booking ID: <strong>${
                           response.booking_id
                         }</strong></p>
@@ -532,8 +584,8 @@ class BookingManager {
   }
 }
 
-// Export the BookingManager class
-export { BookingManager };
+// ✅ single export pattern
+const bookingManager = new BookingManager();
 
-// Export a default instance for direct use
-export default new BookingManager();
+export { BookingManager, bookingManager };
+export default bookingManager;

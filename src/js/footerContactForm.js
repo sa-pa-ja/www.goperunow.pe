@@ -133,67 +133,6 @@ class FooterContactFormManager {
     }
   }
 
-  //   async handleSubmit(e) {
-  //     e.preventDefault();
-  //     if (this.isSubmitting) return;
-  //     this.clearMessage();
-
-  //     if (!this.validateForm()) {
-  //       this.showMessage(
-  //         "Please fix the errors above before submitting.",
-  //         "error"
-  //       );
-  //       return;
-  //     }
-
-  //     this.isSubmitting = true;
-  //     this.setLoadingState(true);
-
-  //     try {
-  //       const data = this.collectFormData();
-  //       // Puedes cambiar la URL a tu endpoint real si es necesario
-  //       const response = await fetch("/contact", {
-  //         method: "POST",
-  //         headers: { "Content-Type": "application/json" },
-  //         body: JSON.stringify({
-  //           first_name: data.name,
-  //           last_name: "",
-  //           email: data.email,
-  //           phone: "",
-  //           subject: "Quick Message",
-  //           message: data.message,
-  //         }),
-  //       });
-  //       const result = await response.json();
-
-  //       if (result.success) {
-  //         this.showMessage(
-  //           "Thank you for your message! We will contact you soon.",
-  //           "success"
-  //         );
-  //         this.form.reset();
-  //         const fields = this.form.querySelectorAll("input, textarea");
-  //         fields.forEach((field) => {
-  //           this.clearFieldError(field);
-  //           field.classList.remove("border-green-500");
-  //           field.classList.add("border-gray-300");
-  //         });
-  //       } else {
-  //         this.showMessage(
-  //           result.message || "Message not sent. Please try again.",
-  //           "error"
-  //         );
-  //       }
-  //     } catch (error) {
-  //       this.showMessage(
-  //         "Unable to send your message right now. Please try again or contact us directly at +51-982-373-883",
-  //         "error"
-  //       );
-  //     } finally {
-  //       this.isSubmitting = false;
-  //       this.setLoadingState(false);
-  //     }
-  //   }
   async handleSubmit(e) {
     e.preventDefault();
     if (this.isSubmitting) return;
@@ -202,7 +141,7 @@ class FooterContactFormManager {
     if (!this.validateForm()) {
       this.showMessage(
         "Please fix the errors above before submitting.",
-        "error"
+        "error",
       );
       return;
     }
@@ -211,20 +150,19 @@ class FooterContactFormManager {
     this.setLoadingState(true);
 
     try {
-      const formData = new FormData(this.form);
-      // Si tu backend espera "name", "email", "message", "subject", "next_", "honey"
-      // y tu HTML tiene esos campos, puedes enviar el FormData directamente
+      const data = this.collectFormData();
+      const payload = {
+        name: data.name,
+        email: data.email,
+        message: data.message,
+        subject: data.subject || "Footer Contact Form Submission",
+      };
 
-      const response = await fetch("/footer-contact", {
-        method: "POST",
-        body: formData, // <-- ENVÍA COMO FORM DATA
-      });
-      const result = await response.json();
-
-      if (result.success) {
+      // Simulate frontend-only contact success
+      setTimeout(() => {
         this.showMessage(
-          "Thank you for your message! We will contact you soon.",
-          "success"
+          "Thank you for your message! (Frontend-only demo)",
+          "success",
         );
         this.form.reset();
         const fields = this.form.querySelectorAll("input, textarea");
@@ -233,16 +171,13 @@ class FooterContactFormManager {
           field.classList.remove("border-green-500");
           field.classList.add("border-gray-300");
         });
-      } else {
-        this.showMessage(
-          result.message || "Message not sent. Please try again.",
-          "error"
-        );
-      }
-    } catch (error) {
+        this.isSubmitting = false;
+        this.setLoadingState(false);
+      }, 500);
+    } catch (_error) {
       this.showMessage(
         "Unable to send your message right now. Please try again or contact us directly at +51-982-373-883",
-        "error"
+        "error",
       );
     } finally {
       this.isSubmitting = false;

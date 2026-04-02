@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /
+
+# Optional but useful for major crawlers.
+User-agent: Googlebot
+Disallow: /
+
+User-agent: Bingbot
+Disallow: /

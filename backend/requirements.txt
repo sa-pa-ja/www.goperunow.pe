@@ -1,8 +1,0 @@
-FastAPI
-uvicorn
-python-dotenv
-pydantic[email]
-email-validator
-sqlalchemy
-databases
-python-multipart

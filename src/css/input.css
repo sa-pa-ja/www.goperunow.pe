@@ -1,31 +1,233 @@
 @import "tailwindcss";
+@import "swiper/css";
+@import "swiper/css/effect-fade";
+
 @font-face {
-  font-family: go-peru-now;
-  src: url(../assets/font/goperunow-Regular.ttf) format(truetype);
-  /* src: url(../assets/font/goperunow.woff) format(woff); */
-  font-size: 16px;
-  color: #2b3a42;
+  font-family: "CircularPro-Book";
+  src:
+    url("../assets/font/CircularPro-Book.woff2") format("woff2"),
+    url("../assets/font/CircularPro-Book.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
   font-display: swap;
-  ascent-override: 90%;
-  descent-override: 10%;
-  line-gap-override: 0%;
 }
-
 @font-face {
-  font-family: go-peru-now-italic;
-  src: url(../assets/font/goperu-RegularItalic.ttf) format(truetype);
+  font-family: "CircularPro-Medium";
+  src:
+    url("../assets/font/CircularPro-Medium.woff2") format("woff2"),
+    url("../assets/font/CircularPro-Medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
 }
-
-@theme {
-  --font-go-peru-now: go-peru-now, sans-serif;
-  --font-go-peru-now-italic: go-peru-now-italic, sans-serif;
+@font-face {
+  font-family: "CircularPro-Bold";
+  src:
+    url("../assets/font/CircularPro-Bold.woff2") format("woff2"),
+    url("../assets/font/CircularPro-Bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpiritCondensed-Regular";
+  src: url("../assets/font/NewSpiritCondensed-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpiritCondensed-Medium";
+  src: url("../assets/font/NewSpiritCondensed-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpiritCondensed-Bold";
+  src: url("../assets/font/NewSpiritCondensed-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpiritCondensed-SemiBold";
+  src: url("../assets/font/NewSpiritCondensed-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpiritCondensed-Light";
+  src: url("../assets/font/NewSpiritCondensed-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpirit-RegularCondensedItalic";
+  src: url("../assets/font/NewSpirit-RegularCondensedItalic.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpirit-MediumCondensedItalic";
+  src: url("../assets/font/NewSpirit-MediumCondensedItalic.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpirit-BoldCondensedItalic";
+  src: url("../assets/font/NewSpirit-BoldCondensedItalic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpirit-SemiBoldCondensedItalic";
+  src: url("../assets/font/NewSpirit-SemiBoldCondensedItalic.woff2")
+    format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NewSpirit-LightCondensedItalic";
+  src: url("../assets/font/NewSpirit-LightCondensedItalic.woff2")
+    format("woff2");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
 }
 
 @layer base {
   html {
-    @apply font-go-peru-now;
-    font-size: 16px;
+    font-family:
+      "CircularPro-Book", "CircularPro-Medium", "CircularPro-Bold",
+      "NewSpiritCondensed-Regular", "NewSpiritCondensed-Medium",
+      "NewSpiritCondensed-Bold", "NewSpiritCondensed-SemiBold",
+      "NewSpiritCondensed-Light", "NewSpirit-RegularCondensedItalic",
+      "NewSpirit-MediumCondensedItalic", "NewSpirit-BoldCondensedItalic",
+      "NewSpirit-SemiBoldCondensedItalic", "NewSpirit-LightCondensedItalic",
+      sans-serif;
     color: #2b3a42;
+    font-size: 15px;
+    line-height: 1.5;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    font-family: inherit;
+    font-size: 1rem;
+    background: #fff;
+    color: #2b3a42;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "NewSpiritCondensed-Bold", "CircularPro-Bold", serif;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #1a2328;
+  }
+  h1 {
+    font-size: 2.1rem;
+  }
+  @media (min-width: 640px) {
+    h1 {
+      font-size: 2.5rem;
+    }
+  }
+  @media (min-width: 768px) {
+    h1 {
+      font-size: 3rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    h1 {
+      font-size: 3.5rem;
+    }
+  }
+  h2 {
+    font-size: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    h2 {
+      font-size: 2rem;
+    }
+  }
+  @media (min-width: 768px) {
+    h2 {
+      font-size: 2.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    h2 {
+      font-size: 3rem;
+    }
+  }
+  h3 {
+    font-size: 1.2rem;
+  }
+  @media (min-width: 640px) {
+    h3 {
+      font-size: 1.5rem;
+    }
+  }
+  @media (min-width: 768px) {
+    h3 {
+      font-size: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    h3 {
+      font-size: 2.5rem;
+    }
+  }
+  p,
+  ul,
+  ol {
+    font-size: 1rem;
+    color: #2b3a42;
+  }
+  @media (min-width: 640px) {
+    p,
+    ul,
+    ol {
+      font-size: 1.1rem;
+    }
+  }
+  @media (min-width: 768px) {
+    p,
+    ul,
+    ol {
+      font-size: 1.15rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    p,
+    ul,
+    ol {
+      font-size: 1.2rem;
+    }
+  }
+  a {
+    color: #eab308;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.2s;
+  }
+  a:hover {
+    color: #b68900;
   }
 }
 
@@ -60,4 +262,3 @@
 .gpn-07 {
   background-image: url(https://res.cloudinary.com/dccqhwinq/image/upload/q_auto,f_auto,w_auto/v1757192928/assets/go-peru-now-cusco-horse-huayruro-travel-companion-thanks-2025.webp);
 }
-
